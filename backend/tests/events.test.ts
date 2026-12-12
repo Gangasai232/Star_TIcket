@@ -239,6 +239,23 @@ describe('Events API (/api/events)', () => {
       expect(byDateRange.body.events).toHaveLength(1);
       expect(byDateRange.body.events[0].eventCode).toBe('SPT-01');
     });
+
+    it('rejects invalid search price or date ranges with 400', async () => {
+      const badPriceRange = await request(ctx.app)
+        .get('/api/events/search?minPrice=200&maxPrice=50')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(badPriceRange.status).toBe(400);
+
+      const badDateRange = await request(ctx.app)
+        .get('/api/events/search?startDate=2028-05-10&endDate=2028-05-01')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(badDateRange.status).toBe(400);
+
+      const badDateFormat = await request(ctx.app)
+        .get('/api/events/search?startDate=not-a-date')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(badDateFormat.status).toBe(400);
+    });
   });
 
   describe('PUT /api/events/:id and DELETE /api/events/:id', () => {

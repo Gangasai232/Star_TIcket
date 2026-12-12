@@ -185,6 +185,29 @@ describe('Bookings & Seats API', () => {
 
       expect(res.status).toBe(404);
     });
+
+    it('rejects booking a sold-out event without changing seatsAvailable', async () => {
+      const soldOutRes = await request(ctx.app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          eventCode: 'SOLD-01',
+          name: 'Sold Out Show',
+          venue: 'Club Tiny',
+          category: 'concert',
+          dateTime: futureIso(5),
+          ticketPrice: 50,
+          seatsAvailable: 0
+        });
+
+      const res = await request(ctx.app)
+        .post(`/api/events/${soldOutRes.body.event.id}/book`)
+        .set('Authorization', `Bearer ${aliceToken}`)
+        .send({ tickets: 1 });
+
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/not enough seats/i);
+    });
   });
 
   describe('GET /api/bookings/me and POST /api/bookings/:id/cancel', () => {

@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import { EventService } from '../services/event.service';
+import { getParam } from '../utils/request';
 
 export class EventController {
   constructor(private readonly eventService: EventService) {}
@@ -35,7 +36,7 @@ export class EventController {
 
   update = (req: Request, res: Response, next: NextFunction): void => {
     try {
-      const event = this.eventService.updateEvent(req.params.id, req.body);
+      const event = this.eventService.updateEvent(getParam(req, 'id'), req.body);
       res.status(200).json({ event });
     } catch (err) {
       next(err);
@@ -44,7 +45,7 @@ export class EventController {
 
   remove = (req: Request, res: Response, next: NextFunction): void => {
     try {
-      this.eventService.deleteEvent(req.params.id);
+      this.eventService.deleteEvent(getParam(req, 'id'));
       res.status(200).json({ message: 'Event deleted successfully' });
     } catch (err) {
       next(err);
