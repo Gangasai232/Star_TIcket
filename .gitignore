@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+**/dist/
+build/
+
+# Environment & Secrets
+.env
+*.env.local
+
+# SQLite databases
+*.db
+*.db-wal
+*.db-shm
+backend/data/
+
+# Test coverage & logs
+coverage/
+*.log
+npm-debug.log*
