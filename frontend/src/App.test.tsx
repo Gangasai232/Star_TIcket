@@ -99,16 +99,16 @@ describe('Star Ticket Frontend Application', () => {
     expect(screen.getByRole('heading', { name: /sign in to star ticket/i })).toBeInTheDocument();
 
     // Switch to register tab and back
-    await user.click(screen.getByRole('button', { name: /create account/i }));
+    await user.click(screen.getByRole('tab', { name: /create account/i }));
     expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /sign in/i }));
+    await user.click(screen.getByRole('tab', { name: /sign in/i }));
     await user.type(screen.getByLabelText(/email address/i), 'alex@starticket.com');
     await user.type(screen.getByLabelText(/password/i), 'User123!');
     await user.click(screen.getByRole('button', { name: /^sign in$/i }));
 
     await waitFor(() => {
-      expect(screen.getByText('Neon Horizons Live')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 3, name: 'Neon Horizons Live' })).toBeInTheDocument();
     });
     expect(apiClient.login).toHaveBeenCalledWith({
       email: 'alex@starticket.com',
@@ -144,7 +144,7 @@ describe('Star Ticket Frontend Application', () => {
     render(<App />);
 
     await waitFor(() => {
-      expect(screen.getByText('Neon Horizons Live')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 3, name: 'Neon Horizons Live' })).toBeInTheDocument();
     });
 
     const soldOutBtn = screen.getByRole('button', { name: /sold out/i });
@@ -198,7 +198,7 @@ describe('Star Ticket Frontend Application', () => {
     render(<App />);
 
     await waitFor(() => {
-      expect(screen.getByText('Neon Horizons Live')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 3, name: 'Neon Horizons Live' })).toBeInTheDocument();
     });
 
     await user.click(screen.getByRole('button', { name: /my bookings/i }));
@@ -241,6 +241,28 @@ describe('Star Ticket Frontend Application', () => {
 
     await waitFor(() => {
       expect(apiClient.addSeats).toHaveBeenCalledWith('admin-token', 'e-2', 50);
+    });
+  });
+
+  it('triggers event search when filtering by category or name', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('star_ticket_token', 'jwt-token');
+    localStorage.setItem('star_ticket_user', JSON.stringify(regularUser));
+
+    vi.mocked(apiClient.getEvents).mockResolvedValueOnce({ events: sampleEvents });
+    vi.mocked(apiClient.searchEvents).mockResolvedValueOnce({ events: [sampleEvents[0]] });
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 3, name: 'Neon Horizons Live' })).toBeInTheDocument();
+    });
+
+    await user.type(screen.getByLabelText(/search by event name/i), 'Neon');
+    await user.click(screen.getByRole('button', { name: /^search$/i }));
+
+    await waitFor(() => {
+      expect(apiClient.searchEvents).toHaveBeenCalledWith('jwt-token', expect.objectContaining({ name: 'Neon' }));
     });
   });
 });
